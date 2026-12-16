@@ -1,5 +1,5 @@
 #include "Ball.h"
-
+// Ball
 Ball::Ball(int id, Point2D position, BallColor color, float radius, float distance)
     : m_id(id), m_position(position), m_color(color), m_radius(radius),
     m_distanceAlongPath(distance), m_velocity{ 0.0f, 0.0f } {
