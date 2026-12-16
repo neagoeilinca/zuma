@@ -1,11 +1,8 @@
-// Teste pentru ciclul de viata al jocului: stare, start/pause/resume,
-// dificultate, miscarea lantului de bile, Game Over
 #include <cmath>
 #include <memory>
 #include "GameFixture.h"
 #include "TestHelpers.h"
 
-// ---- Factory si stare initiala ------------------------------------------
 TEST(GameFactoryTest, CreateGameReturnsValidInstance) {
     std::unique_ptr<IGame> g = createGame();
 
@@ -21,7 +18,6 @@ TEST_F(GameTest, InitialStateIsReady) {
 }
 
 TEST_F(GameTest, PathIsGeneratedOnConstruction) {
-    // initEllipticSpiralMap: steps = 500 => 501 puncte
     EXPECT_EQ(game.getPathPoints().size(), 501u);
 }
 
@@ -29,7 +25,6 @@ TEST_F(GameTest, LauncherStartsAtCenterRight) {
     expectPointNear(game.getLauncherData().position, 450.0f, 300.0f);
 }
 
-// ---- Start ---------------------------------------------------------------
 TEST_F(GameTest, StartSetsStateToPlayingAndResetsScore) {
     game.start();
 
@@ -65,7 +60,6 @@ TEST_F(GameTest, StartPlacesBallsNoFurtherApartThanDiameter) {
     }
 }
 
-// ---- Pause / Resume ------------------------------------------------------
 TEST_F(GameTest, PauseOnlyWorksWhilePlaying) {
     game.pause();
     EXPECT_EQ(game.getState(), GameState::Ready);
@@ -98,7 +92,6 @@ TEST_F(GameTest, UpdateDoesNothingWhilePaused) {
         expectPointNear(after[i].position, before[i].position.x, before[i].position.y);
 }
 
-// ---- Dificultate (test parametrizat) ------------------------------------
 struct DifficultyCase {
     Difficulty difficulty;
     size_t expectedBalls;
@@ -127,9 +120,8 @@ INSTANTIATE_TEST_SUITE_P(
         DifficultyCase{ Difficulty::Medium, 18, 5 },
         DifficultyCase{ Difficulty::Hard,   24, 6 }));
 
-// ---- Miscarea lantului si Game Over -------------------------------------
 TEST_F(GameTest, UpdateMovesLastTrackBallAlongPath) {
-    game.start(); // Medium: speed = 40
+    game.start();
     Point2D before = game.getTrackBallsData().back().position;
 
     game.update(1.0f);
@@ -143,7 +135,7 @@ TEST_F(GameTest, UpdateMovesLastTrackBallAlongPath) {
 TEST_F(GameTest, GameOverWhenBallsReachEndOfPath) {
     game.start();
 
-    game.update(10000.0f); // timp urias => lantul depaseste traseul
+    game.update(10000.0f);
 
     EXPECT_EQ(game.getState(), GameState::GameOver);
 }

@@ -1,4 +1,3 @@
-// Teste pentru notificarile catre observeri (folosesc GMock)
 #include "GameFixture.h"
 #include "MockObserver.h"
 
@@ -69,7 +68,7 @@ TEST_F(GameTest, SameObserverAddedTwiceIsNotifiedOnce) {
 }
 
 TEST_F(GameTest, RemovedObserverIsNotNotified) {
-    StrictMock<MockObserver> obs; // orice apel neasteptat = esec
+    StrictMock<MockObserver> obs;
     game.addObserver(&obs);
     game.removeObserver(&obs);
 
@@ -90,5 +89,5 @@ TEST_F(GameTest, UpdateAfterGameOverDoesNotNotify) {
     StrictMock<MockObserver> obs;
     game.addObserver(&obs);
 
-    game.update(1.0f); // nu mai are voie sa notifice nimic
+    game.update(1.0f);
 }

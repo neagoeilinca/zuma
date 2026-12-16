@@ -1,8 +1,6 @@
-// Teste pentru lansator: tintire, tragere, schimbarea bilelor
 #include "GameFixture.h"
 #include "TestHelpers.h"
 
-// ---- aimAt ---------------------------------------------------------------
 TEST_F(GameTest, AimAtRightGivesAngleZero) {
     game.aimAt({ 550.0f, 300.0f });
     EXPECT_NEAR(game.getLauncherData().angleRadians, 0.0f, 1e-5f);
@@ -18,7 +16,6 @@ TEST_F(GameTest, AimAtLeftGivesPi) {
     EXPECT_NEAR(game.getLauncherData().angleRadians, 3.1415926f, 1e-4f);
 }
 
-// ---- shoot ---------------------------------------------------------------
 TEST_F(GameTest, ShootDoesNothingWhenNotPlaying) {
     game.shoot();
     EXPECT_TRUE(game.getFiredBallsData().empty());
@@ -33,16 +30,15 @@ TEST_F(GameTest, ShootCreatesProjectileWithLauncherColor) {
     auto fired = game.getFiredBallsData();
     ASSERT_EQ(fired.size(), 1u);
     EXPECT_EQ(fired[0].color, before.currentColor);
-    // culoarea "next" devine "current"
     EXPECT_EQ(game.getLauncherData().currentColor, before.nextColor);
 }
 
 TEST_F(GameTest, FiredBallMovesInAimedDirection) {
     game.start();
-    game.aimAt({ 550.0f, 300.0f }); // spre dreapta
+    game.aimAt({ 550.0f, 300.0f });
     game.shoot();
 
-    game.update(0.1f); // 650 * 0.1 = 65 unitati
+    game.update(0.1f);
 
     auto fired = game.getFiredBallsData();
     ASSERT_EQ(fired.size(), 1u);
@@ -54,12 +50,11 @@ TEST_F(GameTest, FiredBallIsRemovedWhenOutOfBounds) {
     game.aimAt({ 550.0f, 300.0f });
     game.shoot();
 
-    game.update(5.0f); // ajunge mult in afara ecranului
+    game.update(5.0f);
 
     EXPECT_TRUE(game.getFiredBallsData().empty());
 }
 
-// ---- swapBalls -----------------------------------------------------------
 TEST_F(GameTest, SwapBallsExchangesLauncherColors) {
     game.start();
     LauncherData before = game.getLauncherData();
