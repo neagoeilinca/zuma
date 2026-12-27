@@ -1,20 +1,18 @@
 #pragma once
 #include "IGame.h"
 #include "Ball.h"
+#include "IDifficultyStrategy.h"
 #include <vector>
 #include <deque>
 #include <random>
+#include <memory>
 
 class Game : public IGame {
 private:
     GameState m_state;
-    Difficulty m_difficulty;
+    std::unique_ptr<IDifficultyStrategy> m_difficultyStrategy;
     int m_score;
     int m_nextBallId;
-
-    float m_trackSpeed;
-    int m_initialBallCount;
-    int m_colorCount;
 
     std::vector<Point2D> m_path;
     std::vector<float> m_segmentLengths;
@@ -47,6 +45,7 @@ public:
     Game();
 
     void setDifficulty(Difficulty difficulty) override;
+    void setDifficultyStrategy(std::unique_ptr<IDifficultyStrategy> strategy);
     void start() override;
     void pause() override;
     void resume() override;

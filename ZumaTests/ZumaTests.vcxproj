@@ -21,7 +21,7 @@
   <PropertyGroup Label="Globals">
     <ProjectGuid>{d89dc33c-4aca-41cf-87d1-e5284f53b0a3}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
-    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <ConfigurationType>Application</ConfigurationType>
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
@@ -111,10 +111,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BallTests.cpp" />
+    <ClCompile Include="CommandTests.cpp" />
     <ClCompile Include="GameLauncherTests.cpp" />
     <ClCompile Include="GameObserverTests.cpp" />
     <ClCompile Include="GameStateTests.cpp" />
     <ClCompile Include="Source.cpp" />
+    <ClCompile Include="StrategyTests.cpp" />
     <ClCompile Include="test.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

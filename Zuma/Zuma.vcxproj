@@ -141,14 +141,20 @@
   <ItemGroup>
     <ClInclude Include="Ball.h" />
     <ClInclude Include="DataTypes.h" />
+    <ClInclude Include="DifficultyStrategies.h" />
     <ClInclude Include="Enums.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="GameCommands.h" />
+    <ClInclude Include="ICommand.h" />
+    <ClInclude Include="IDifficultyStrategy.h" />
     <ClInclude Include="IGame.h" />
     <ClInclude Include="IGameObserver.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Ball.cpp" />
+    <ClCompile Include="DifficultyStrategies.cpp" />
     <ClCompile Include="Game.cpp" />
+    <ClCompile Include="GameCommands.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

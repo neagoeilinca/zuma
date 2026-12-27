@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "DifficultyStrategies.h"
 #include <cmath>
 #include <algorithm>
 
@@ -22,36 +23,21 @@ std::unique_ptr<IGame> createGame() {
 
 Game::Game()
     : m_state(GameState::Ready),
-    m_difficulty(Difficulty::Medium),
+    m_difficultyStrategy(createDifficultyStrategy(Difficulty::Medium)),
     m_score(0),
     m_nextBallId(1),
-    m_trackSpeed(40.0f),
-    m_initialBallCount(18),
-    m_colorCount(5),
     m_totalPathLength(0.0f),
     m_rng(std::random_device{}()) {
-    setDifficulty(Difficulty::Medium);
     initEllipticSpiralMap();
 }
 
 void Game::setDifficulty(Difficulty difficulty) {
-    m_difficulty = difficulty;
-    switch (difficulty) {
-    case Difficulty::Easy:
-        m_trackSpeed = 25.0f;
-        m_initialBallCount = 14;
-        m_colorCount = 4;
-        break;
-    case Difficulty::Medium:
-        m_trackSpeed = 40.0f;
-        m_initialBallCount = 18;
-        m_colorCount = 5;
-        break;
-    case Difficulty::Hard:
-        m_trackSpeed = 60.0f;
-        m_initialBallCount = 24;
-        m_colorCount = 6;
-        break;
+    setDifficultyStrategy(createDifficultyStrategy(difficulty));
+}
+
+void Game::setDifficultyStrategy(std::unique_ptr<IDifficultyStrategy> strategy) {
+    if (strategy) {
+        m_difficultyStrategy = std::move(strategy);
     }
 }
 
@@ -104,7 +90,7 @@ Point2D Game::getPointAtDistance(float distance) const {
 }
 
 BallColor Game::generateInitialColor() {
-    std::uniform_int_distribution<int> dist(0, m_colorCount - 1);
+    std::uniform_int_distribution<int> dist(0, m_difficultyStrategy->getColorCount() - 1);
     return static_cast<BallColor>(dist(m_rng));
 }
 
@@ -134,8 +120,9 @@ void Game::start() {
     m_trackBalls.clear();
     m_firedBalls.clear();
 
-    for (int i = 0; i < m_initialBallCount; ++i) {
-        float dist = static_cast<float>(m_initialBallCount - 1 - i) * BALL_DIAMETER;
+    const int initialBallCount = m_difficultyStrategy->getInitialBallCount();
+    for (int i = 0; i < initialBallCount; ++i) {
+        float dist = static_cast<float>(initialBallCount - 1 - i) * BALL_DIAMETER;
         BallColor color = generateInitialColor();
         m_trackBalls.emplace_back(m_nextBallId++, getPointAtDistance(dist), color, BALL_RADIUS, dist);
     }
@@ -208,7 +195,7 @@ void Game::update(float deltaTime) {
 void Game::updateTrackBalls(float deltaTime) {
     if (m_trackBalls.empty()) return;
 
-    float backDist = m_trackBalls.back().getDistance() + m_trackSpeed * deltaTime;
+    float backDist = m_trackBalls.back().getDistance() + m_difficultyStrategy->getTrackSpeed() * deltaTime;
     m_trackBalls.back().setDistance(backDist);
     m_trackBalls.back().setPosition(getPointAtDistance(backDist));
 

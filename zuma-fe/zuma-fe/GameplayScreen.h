@@ -2,6 +2,7 @@
 #include "IScreen.h"
 #include "Button.h"
 #include "IGame.h"
+#include "ICommand.h"
 #include "AssetManager.h"
 #include <vector>
 #include <memory>
@@ -13,6 +14,12 @@ private:
     GameApplication& m_app;
     std::unique_ptr<IGame> m_game;
 
+    std::unique_ptr<ICommand> m_startCommand;
+    std::unique_ptr<ICommand> m_pauseCommand;
+    std::unique_ptr<ICommand> m_resumeCommand;
+    std::unique_ptr<ICommand> m_shootCommand;
+    std::unique_ptr<ICommand> m_swapCommand;
+
     int m_displayedScore = 0;
     GameState m_currentState = GameState::Ready;
     Vector2 m_vortexPosition{ 0.0f, 0.0f };
@@ -21,7 +28,7 @@ private:
     Button m_resumeBtn;
     Button m_menuBtn;
     Button m_playAgainBtn;
-    
+
     void renderTrack() const;
     void renderBalls() const;
     void renderLauncher() const;

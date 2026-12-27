@@ -1,11 +1,17 @@
 #include "GameplayScreen.h"
 #include "GameApplication.h"
+#include "GameCommands.h"
 #include "UIConstants.h"
 #include <cmath>
 
 GameplayScreen::GameplayScreen(GameApplication& app)
     : m_app(app),
     m_game(createGame()),
+    m_startCommand(std::make_unique<StartCommand>(*m_game)),
+    m_pauseCommand(std::make_unique<PauseCommand>(*m_game)),
+    m_resumeCommand(std::make_unique<ResumeCommand>(*m_game)),
+    m_shootCommand(std::make_unique<ShootCommand>(*m_game)),
+    m_swapCommand(std::make_unique<SwapBallsCommand>(*m_game)),
     m_pauseBtn({ 675, 12, 110, 38 }, "PAUSE", { 90, 30, 150, 255 }, { 140, 50, 210, 255 }, 20),
     m_resumeBtn({ 290, 250, 220, 50 }, "RESUME", { 40, 160, 100, 255 }, { 60, 210, 130, 255 }),
     m_menuBtn({ 290, 320, 220, 50 }, "MAIN MENU", { 160, 40, 90, 255 }, { 210, 60, 120, 255 }),
@@ -13,7 +19,7 @@ GameplayScreen::GameplayScreen(GameApplication& app)
 
     m_game->addObserver(this);
     m_game->setDifficulty(m_app.getDifficulty());
-    m_game->start();
+    m_startCommand->execute();
 
     const auto path = m_game->getPathPoints();
     if (!path.empty()) {
@@ -27,8 +33,7 @@ GameplayScreen::~GameplayScreen() {
     }
 }
 
-void GameplayScreen::onBoardUpdated() {
-}
+void GameplayScreen::onBoardUpdated() {}
 
 void GameplayScreen::onScoreChanged(int newScore) {
     m_displayedScore = newScore;
@@ -41,7 +46,7 @@ void GameplayScreen::onGameStateChanged(GameState newState) {
 void GameplayScreen::update(float deltaTime) {
     if (m_currentState == GameState::Playing) {
         if (m_pauseBtn.isClicked() || IsKeyPressed(KEY_P)) {
-            m_game->pause();
+            m_pauseCommand->execute();
             return;
         }
 
@@ -49,22 +54,22 @@ void GameplayScreen::update(float deltaTime) {
         m_game->aimAt({ mouse.x, mouse.y });
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && (mouse.x < 670 || mouse.y > 55)) {
-            m_game->shoot();
+            m_shootCommand->execute();
         }
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) || IsKeyPressed(KEY_SPACE)) {
-            m_game->swapBalls();
+            m_swapCommand->execute();
         }
 
         m_game->update(deltaTime);
     }
     else if (m_currentState == GameState::Paused) {
-        if (m_resumeBtn.isClicked()) m_game->resume();
+        if (m_resumeBtn.isClicked()) m_resumeCommand->execute();
         else if (m_menuBtn.isClicked()) m_app.switchToMainMenu();
     }
     else if (m_currentState == GameState::GameOver || m_currentState == GameState::Victory) {
         if (m_playAgainBtn.isClicked()) {
-            m_game->start();
+            m_startCommand->execute();
         }
         else if (m_menuBtn.isClicked()) {
             m_app.switchToMainMenu();
